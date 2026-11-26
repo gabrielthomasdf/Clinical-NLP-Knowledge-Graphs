@@ -77,6 +77,38 @@ indexados pelos hashes das entradas e pela configuração. Ao repetir o mesmo
 comando, só o que falta é treinado; qualquer mudança de dado ou configuração
 força um novo treino.
 
+### Treino da cascata CRF + k-NN
+
+Acrescente `--relation-training crf-oof` ao comando do estudo e use um
+diretório de saída próprio, por exemplo
+`project2_from_project1/artifacts/study-crf-oof-v1`. Para verificar a execução
+com dados fictícios, use a mesma opção no comando da seção 2.
+
+Em cada fold externo, o CRF prevê as entidades dos documentos de treino em
+subfolds. Cada previsão vem de um ajuste que deixou aquele documento fora.
+Esses ajustes usam L2 fixo em `0.1`, sem selecionar hiperparâmetros com os
+documentos que vão prever.
+O k-NN do braço CRF + k-NN é ajustado com os candidatos dessas previsões.
+Um par recebe rótulo positivo quando documento, limites, tipos, direção e
+relação batem com a anotação projetada. Os demais recebem `NO_RELATION`.
+Na validação do braço, o CRF é ajustado com todo o treino do fold externo e
+usa o L2 selecionado pela validação interna, como no estudo histórico.
+
+Por padrão, `--relation-training gold` reproduz o estudo histórico, que ajusta
+o k-NN sobre candidatos de entidades anotadas. Para comparar os dois regimes,
+use as mesmas partições e configurações do CRF nos dois comandos. Consulte o
+macro-F1 estrito de `crf+knn` e as métricas por classe em
+`relations/summary.json`. Os demais braços mantêm a configuração histórica.
+O manifesto `relations/knn/fold-XX/crf/manifest.json` registra a origem do
+treino, os IDs de ajuste e predição por subfold e os arquivos das previsões e
+dos candidatos usados no ajuste do k-NN.
+
+Quando uma hipótese tem menos candidatos de treino do que o valor configurado
+de `k`, o classificador usa os vizinhos disponíveis. Para uma hipótese sem
+candidatos de treino, retorna `NO_RELATION` e registra o motivo na previsão.
+Se faltar uma rodada válida do CRF interno ou nenhum candidato for gerado no
+treino, o resumo marca o braço `crf+knn` daquele fold como inválido.
+
 ## 5. Saídas
 
 `manifest.json`, na raiz da saída, é gravado por último e registra:
@@ -86,8 +118,10 @@ força um novo treino.
   classificadores;
 - partições documentais usadas;
 - tempo de cada etapa;
-- SHA-256 de **todos** os artefatos filhos;
-- `test_partition_read: false`. O teste MCRC consumido nunca é aberto.
+- SHA-256 dos artefatos válidos da execução. Arquivos de tentativas
+  invalidadas podem permanecer no diretório fora do manifesto;
+- `test_partition_read: false`. O estudo ajusta e avalia os modelos nos folds
+  de desenvolvimento, com a partição fixa MCRC fora de todos os folds.
 
 Os resumos de cada etapa ficam em `entities/summary.json`,
 `relations/summary.json` e `graph/summary.json`. Os resultados estão

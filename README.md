@@ -122,7 +122,7 @@ python -m pytest project1/tests/test_preprocessing.py project2_from_project1/tes
 
 1. Avaliar a etapa opcional de consistência em validação por documento antes de incluí-la como padrão: na fixture sintética, ela removeu todos os conflitos, mas reduziu o F1 dos braços k-NN.
 2. Definir um procedimento de aquisição que permita repetir a avaliação externa a partir das fontes autorizadas, mantendo as licenças e a proveniência de cada artigo sem redistribuir texto clínico neste repositório.
-3. Treinar o classificador de relações com candidatos produzidos por predições *out-of-fold* do reconhecedor, mantendo partições por documento. Hoje o k-NN é ajustado sobre candidatos derivados das entidades *gold*.
+3. Avaliar o efeito da amostragem de negativos na cascata CRF + k-NN. [A comparação inicial com treino *out-of-fold*](project2_from_project1/docs/development-cross-validation-results.md#treino-de-relações-com-previsões-do-crf) reduziu o macro-F1 de relações de 0,1555 para 0,1284.
 4. Comparar n-gramas atuais com ponderação TF-IDF nos folds de desenvolvimento e medir precisão, recall e F1 por classe; reservar teste novo para a confirmação.
 5. Exportar modelos supervisionados redistribuíveis e integrá-los à aplicação para comparar as quatro abordagens sobre o mesmo texto. Hoje somente `dictionary+rules` executa inferência ao vivo.
 

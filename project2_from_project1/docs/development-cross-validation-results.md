@@ -44,3 +44,28 @@ O auditor verifica os hashes dos 401 artefatos declarados pelo manifesto consoli
 - O teste fixo do MCRC permaneceu isolado e não foi usado para escolher hiperparâmetros ou publicar esta tabela.
 - Os textos, modelos e predições permanecem fora do Git público. Um clone sem os dados autorizados não consegue recalcular as métricas; o JSON público permite conferir os artefatos quando eles estão disponíveis localmente.
 - Os resultados externos do trabalho acadêmico usam outro conjunto e outro protocolo. Comparações diretas entre as duas tabelas não medem uma melhora causal.
+
+## Treino de relações com previsões do CRF
+
+Em 2026-11-26, comparamos o k-NN treinado com candidatos de entidades *gold*
+com a variante `--relation-training crf-oof`. Os dois braços receberam os mesmos
+candidatos de validação nos cinco folds de desenvolvimento. O teste fixo ficou
+reservado. [Protocolo de execução](running-the-study.md#treino-da-cascata-crf--k-nn)
+
+| Métrica de relações | Treino *gold* | Treino *out-of-fold* |
+| --- | ---: | ---: |
+| Macro-F1 estrito entre folds | 0,1555 ± 0,0382 | 0,1284 ± 0,0254 |
+| Precisão micro agregada | 25,12% | 37,24% |
+| Recall micro agregado | 13,01% | 7,90% |
+
+O macro-F1 caiu em quatro dos cinco folds. Na avaliação agregada, o número de
+relações corretas perdidas por classificação como `NO_RELATION` subiu de 65 para
+146. `HAS_FINDING` teve a maior queda de F1 por classe, de 0,1360 para 0,0715.
+
+O treino histórico limita a amostragem a dois negativos por positivo. A variante
+com candidatos previstos manteve todos os negativos e teve 5,45 negativos por
+positivo no total. Somando as ocorrências nos cinco conjuntos de treino, os
+positivos de `HAS_FINDING` caíram de 4.308 para 489, e os de `CAUSES`, de 96 para
+zero. Essas contagens incluem documentos que aparecem no treino de vários folds.
+A queda de suporte positivo e a mudança na proporção de negativos ocorreram
+juntas. O experimento mede o efeito combinado das duas mudanças.

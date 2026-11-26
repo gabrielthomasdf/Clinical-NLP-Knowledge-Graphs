@@ -621,21 +621,20 @@ e [`annotations/external-multicare-v1/GUIDELINES.md`](annotations/external-multi
 
 ## Limitações e Próximos Passos
 
-A principal limitação em relação à hipótese científica é que os dois modelos
-não foram treinados como uma cascata. Na matriz fatorial, o k-NN foi
-deliberadamente ajustado com candidatos construídos a partir das entidades
-anotadas (*gold*), para manter o classificador de relações fixo e atribuir as
-diferenças ao reconhecedor. Na execução end-to-end, porém, ele recebeu
-candidatos derivados das previsões do CRF. Esse controle experimental é válido
-para a comparação realizada, mas não testa o treinamento empilhado proposto na
-hipótese: o k-NN não foi exposto aos erros de fronteira, tipo e omissão do
-primeiro estágio durante seu ajuste.
+Na matriz fatorial publicada acima, o k-NN foi ajustado com candidatos de
+entidades anotadas (*gold*) para isolar o efeito de trocar o reconhecedor de
+entidades. Na avaliação fim a fim, o k-NN recebeu candidatos derivados das
+previsões do reconhecedor, com possíveis erros de fronteira, tipo e omissão.
 
-Uma continuação adequada deve gerar previsões *out-of-fold* do CRF sobre os
-documentos de treino e usar essas previsões para construir os candidatos e
-treinar o k-NN, sem permitir vazamento entre as partições. Também é necessário
-melhorar o dataset, especialmente a qualidade das anotações, a cobertura das
-classes minoritárias e o balanceamento entre relações positivas e
+A variante `--relation-training crf-oof` treina o k-NN do braço CRF + k-NN
+com candidatos vindos de previsões *out-of-fold* do CRF. Dentro de cada fold
+externo, cada documento de treino é previsto por um CRF ajustado com os demais
+subfolds. As anotações servem para atribuir rótulos aos pares previstos. O
+[guia de execução](docs/running-the-study.md#treino-da-cascata-crf--k-nn) mostra
+como executar essa variante e compará-la com o treino histórico.
+
+Também é necessário melhorar o dataset, especialmente a qualidade das
+anotações, a cobertura das classes minoritárias e o balanceamento entre relações positivas e
 `NO_RELATION`. Por fim, a representação por n-gramas deve ser refinada por meio
 da seleção da ordem e da janela de contexto, filtragem de termos pouco
 informativos e comparação de contagens brutas com ponderações como TF-IDF. Essas
