@@ -146,3 +146,8 @@ project1/data/processed/edges.csv
 project1/output/
 project1/assets/slides/Projeto 1 - NLP.pdf
 project2_from_project1/annotations/entity-gold-v1/adjudication.jsonl
+
+# Project 3: local clinical data, models and generated artifacts
+project3/data/
+project3/models/
+project3/artifacts/
